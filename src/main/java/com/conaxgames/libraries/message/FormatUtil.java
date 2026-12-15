@@ -11,8 +11,7 @@ import java.util.regex.Pattern;
 
 public final class FormatUtil {
 
-    private static final char SECTION = '\u00a7';
-    private static final Pattern FORMAT_CODES = Pattern.compile("(" + SECTION + "|&)[0-9a-fklmorpst]");
+    private static final Pattern FORMAT_CODES = Pattern.compile("[\u00a7&][0-9a-fklmorpst]");
     private static final TreeMap<Integer, String> ROMAN_NUMERALS = new TreeMap<>();
 
     static {
@@ -40,56 +39,31 @@ public final class FormatUtil {
     }
 
     public static List<String> wordWrap(String s) {
-        return wordWrap(s, 32, 32);
+        return wordWrap(s, 32);
     }
 
+    // Breaks before the word that would go over the limit, and carries the colours on to the next line
     public static List<String> wordWrap(String s, int lineSize) {
-        return wordWrap(s, lineSize, lineSize);
-    }
-
-    public static List<String> wordWrap(String s, int firstSegment, int lineSize) {
-        String format = getFormatPrefix(s);
-        List<String> words = new ArrayList<>();
-        int numChars = firstSegment;
+        s = s.replaceAll("\\s+$", "");
+        List<String> lines = new ArrayList<>();
+        String format = "";
         int start = 0;
+        int lastSpace = 0;
         int ix = 0;
 
         while (ix < s.length()) {
             ix = s.indexOf(' ', ix + 1);
-            if (ix == -1) break;
-
-            String sub = stripTrailing(s.substring(start, ix));
-            int visibleLen = CC.stripAllColor(CC.translate(sub)).length() + 1;
-            if (visibleLen >= numChars && !sub.isEmpty()) {
-                String f = getFormatPrefix(sub);
-                if (!f.isEmpty()) format = f;
-                words.add(applyFormat(format, sub));
-                numChars = lineSize;
-                start = ix + 1;
+            if (ix == -1) ix = s.length();
+            String line = s.substring(start, lastSpace);
+            if (CC.stripAllColor(s.substring(start, ix)).length() > lineSize && !CC.stripAllColor(line).trim().isEmpty()) {
+                lines.add(format + line);
+                start = lastSpace + 1;
+                format = ChatColor.getLastColors(CC.translate(s.substring(0, start)));
             }
+            lastSpace = ix;
         }
-        words.add(applyFormat(format, stripTrailing(s.substring(start))));
-        return words;
-    }
-
-    private static String applyFormat(String format, String text) {
-        if (format == null || format.isEmpty() || text.isEmpty()) return text;
-        if (text.charAt(0) == '&' || text.charAt(0) == SECTION) return text;
-        return format + text;
-    }
-
-    private static String getFormatPrefix(String s) {
-        if (s == null || s.trim().isEmpty()) return "";
-        return ChatColor.getLastColors(CC.translate(s)).replace(SECTION, '&');
-    }
-
-    // Trailing-only trim so leading indentation survives the wrap.
-    private static String stripTrailing(String s) {
-        int end = s.length();
-        while (end > 0 && Character.isWhitespace(s.charAt(end - 1))) {
-            end--;
-        }
-        return s.substring(0, end);
+        lines.add(format + s.substring(start));
+        return lines;
     }
 
     public static String possessiveString(String str) {
