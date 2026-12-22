@@ -38,8 +38,9 @@ public final class FormatUtil {
         return FORMAT_CODES.matcher(format).replaceAll("");
     }
 
+    // From 26.4 the client breaks item text wider than 170 pixels itself, 31 characters of normal text stay under that
     public static List<String> wordWrap(String s) {
-        return wordWrap(s, 32);
+        return wordWrap(s, 31);
     }
 
     // Breaks before the word that would go over the limit, and carries the colours on to the next line
