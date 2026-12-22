@@ -42,14 +42,14 @@
 <dependency>
     <groupId>com.conaxgames</groupId>
     <artifactId>clibraries</artifactId>
-    <version>2.0.9</version>
+    <version>2.0.10</version>
 </dependency>
 ```
 
 **Gradle**
 
 ```groovy
-implementation 'com.conaxgames:clibraries:2.0.9'
+implementation 'com.conaxgames:clibraries:2.0.10'
 ```
 
 Shade this library inside your artifact to avoid clashes; relocate `com.conaxgames` as needed ([Maven Shade](https://maven.apache.org/plugins/maven-shade-plugin/examples/class-relocation.html) · [Shadow](https://gradleup.com/shadow/configuration/relocation/)).
